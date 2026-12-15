@@ -1,0 +1,10 @@
+# Inside the site block that already proxies CWA. Must come BEFORE the CWA reverse_proxy.
+# handle_path strips the /diccionario prefix before proxying.
+cwa.example.com {
+	handle_path /diccionario/* {
+		reverse_proxy cwa_diccionario:8080
+	}
+	handle {
+		reverse_proxy calibre-web-automated:8083
+	}
+}

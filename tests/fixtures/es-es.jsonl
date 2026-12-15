@@ -1,0 +1,8 @@
+{"word": "casa", "lang_code": "es", "pos": "noun", "pos_title": "Sustantivo femenino", "senses": [{"glosses": ["Edificio para habitar."], "examples": [{"text": "Volvió a casa tarde."}]}], "forms": [{"form": "casas", "tags": ["plural"]}], "sounds": [{"ipa": "[ˈka.sa]"}]}
+{"word": "casar", "lang_code": "es", "pos": "verb", "pos_title": "Verbo", "senses": [{"glosses": ["Unir en matrimonio."]}], "forms": [{"form": "casas", "tags": ["second-person", "singular", "present"]}]}
+{"word": "canción", "lang_code": "es", "pos": "noun", "pos_title": "Sustantivo femenino", "senses": [{"glosses": ["Composición en verso para ser cantada."]}]}
+{"word": "correr", "lang_code": "es", "pos": "verb", "pos_title": "Verbo", "senses": [{"glosses": ["Ir deprisa."]}], "forms": [{"form": "corrieron", "tags": ["third-person", "plural"]}]}
+{"word": "decir", "lang_code": "es", "pos": "verb", "pos_title": "Verbo", "senses": [{"glosses": ["Expresar con palabras."]}]}
+{"word": "hidalgo", "lang_code": "es", "pos": "noun", "pos_title": "Sustantivo masculino", "senses": [{"glosses": ["Persona de la nobleza baja."]}]}
+{"word": "Hidalgo", "lang_code": "es", "pos": "name", "pos_title": "Apellido", "senses": [{"glosses": ["Apellido."]}]}
+{"word": "dijeron", "lang_code": "es", "pos": "verb", "pos_title": "Forma flexiva", "senses": [{"glosses": ["Tercera persona del plural del pretérito de decir."], "form_of": [{"word": "decir"}]}]}

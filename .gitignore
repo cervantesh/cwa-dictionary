@@ -1,0 +1,13 @@
+# Built dictionary and raw dumps (large; build them locally, see README)
+*.sqlite
+*.sqlite-journal
+fuentes/
+*.jsonl
+!tests/fixtures/*.jsonl
+# Local, machine-specific deployment notes and copied CWA assets
+despliegue/
+referencia-cwa/
+# Python
+__pycache__/
+*.pyc
+.venv/

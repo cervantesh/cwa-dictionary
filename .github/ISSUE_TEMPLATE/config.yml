@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem / Problema de seguridad
+    url: https://github.com/cervantesh/cwa-dictionary/security/advisories/new
+    about: Report vulnerabilities privately / Informa vulnerabilidades en privado

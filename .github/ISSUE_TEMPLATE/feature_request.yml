@@ -1,0 +1,14 @@
+name: Idea / Propuesta
+description: Suggest an improvement or a new language / Sugiere una mejora o un idioma
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like? / ¿Qué te gustaría?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it useful? / ¿Para qué sirve?

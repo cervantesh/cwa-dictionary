@@ -1,0 +1,35 @@
+# cwa-dictionary service. No published ports: your reverse proxy reaches it over the CWA Docker network
+# and serves it on the SAME origin as CWA under /diccionario/ (see deploy/Caddyfile.example).
+#
+# Layout next to this file:
+#   app/diccionario.py, app/cwa-diccionario.js   (copied from servicio/)
+#   datos/diccionario.sqlite                      (built with construir.py)
+name: cwa-dictionary
+services:
+  diccionario:
+    image: python:3.12-alpine
+    container_name: cwa_diccionario
+    command: ["python", "-I", "/app/diccionario.py"]
+    user: "1000:1000"            # any unprivileged uid that can read app/ and datos/
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    environment:
+      DICCIONARIO_DB: /datos/diccionario.sqlite
+      DICCIONARIO_PUERTO: "8080"
+    volumes:
+      - ./app:/app:ro
+      - ./datos:/datos:ro
+    networks: [cwa]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/salud',timeout=3)"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    logging: {driver: json-file, options: {max-size: "5m", max-file: "3"}}
+networks:
+  cwa:
+    name: calibre-web-automated_default   # the network your CWA container is on (docker network ls)
+    external: true

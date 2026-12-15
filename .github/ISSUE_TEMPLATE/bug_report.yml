@@ -1,0 +1,27 @@
+name: Bug report / Error
+description: Something does not work as expected / Algo no funciona
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / ¿Qué pasó?
+      description: Include the word you looked up and the book language if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / ¿Qué esperabas?
+  - type: input
+    id: versions
+    attributes:
+      label: Versions / Versiones
+      placeholder: "CWA v4.0.8, browser, device, reverse proxy (Caddy/nginx/...)"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Browser console or service output / Consola o salida del servicio
+      render: text
