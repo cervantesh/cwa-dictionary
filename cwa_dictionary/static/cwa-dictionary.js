@@ -18,6 +18,8 @@
   var bookLang = null;
   var installed = []; // [{code, name, iso}] from /api/languages
   var popup = null;
+  var status = null;      // screen-reader announcement region
+  var returnFocus = null; // where focus goes back when a keyboard-opened popup closes
   var current = { word: "", lang: "" };
   var cache = {};
 
@@ -26,27 +28,33 @@
     en: { title: "Definition", close: "Close (Esc)", loading: "Searching…", error: "Could not reach the dictionary.",
           notFound: "Not in the local dictionary.", foundIn: "(found in {lang})", englishDef: "definition in English",
           web: "Public website ↗", webTitle: "Secondary option: opens a public dictionary website (leaves your network)",
-          lookIn: "Look up in {lang}", toggle: "Dictionary: double-click a word (click here to turn it on or off)" },
+          lookIn: "Look up in {lang}", search: "Look up a word", go: "Look up", keys: "Keyboard: select a word and press D, or press D to type one. Esc closes.",
+          toggle: "Dictionary: double-click a word (click here to turn it on or off)" },
     es: { title: "Definición", close: "Cerrar (Esc)", loading: "Buscando…", error: "No se pudo consultar el diccionario.",
           notFound: "No está en el diccionario local.", foundIn: "(encontrada en {lang})", englishDef: "definición en inglés",
           web: "Web pública ↗", webTitle: "Opción secundaria: abre una web pública de diccionario (sale de tu red)",
-          lookIn: "Buscar en {lang}", toggle: "Diccionario: doble clic en una palabra (clic aquí para activarlo o desactivarlo)" },
+          lookIn: "Buscar en {lang}", search: "Buscar una palabra", go: "Buscar", keys: "Teclado: selecciona una palabra y pulsa D, o pulsa D para escribirla. Esc cierra.",
+          toggle: "Diccionario: doble clic en una palabra (clic aquí para activarlo o desactivarlo)" },
     fr: { title: "Définition", close: "Fermer (Échap)", loading: "Recherche…", error: "Impossible de joindre le dictionnaire.",
           notFound: "Absent du dictionnaire local.", foundIn: "(trouvé en {lang})", englishDef: "définition en anglais",
           web: "Site public ↗", webTitle: "Option secondaire : ouvre un dictionnaire public (quitte votre réseau)",
-          lookIn: "Chercher en {lang}", toggle: "Dictionnaire : double-cliquez sur un mot (cliquez ici pour l'activer ou le désactiver)" },
+          lookIn: "Chercher en {lang}", search: "Chercher un mot", go: "Chercher", keys: "Clavier : sélectionnez un mot et appuyez sur D, ou appuyez sur D pour le taper. Échap ferme.",
+          toggle: "Dictionnaire : double-cliquez sur un mot (cliquez ici pour l'activer ou le désactiver)" },
     de: { title: "Definition", close: "Schließen (Esc)", loading: "Suche…", error: "Wörterbuch nicht erreichbar.",
           notFound: "Nicht im lokalen Wörterbuch.", foundIn: "(gefunden auf {lang})", englishDef: "Definition auf Englisch",
           web: "Öffentliche Website ↗", webTitle: "Zweite Wahl: öffnet ein öffentliches Wörterbuch (verlässt Ihr Netzwerk)",
-          lookIn: "Auf {lang} nachschlagen", toggle: "Wörterbuch: Doppelklick auf ein Wort (hier klicken zum Ein- oder Ausschalten)" },
+          lookIn: "Auf {lang} nachschlagen", search: "Wort nachschlagen", go: "Suchen", keys: "Tastatur: Wort markieren und D drücken, oder D drücken und es eintippen. Esc schließt.",
+          toggle: "Wörterbuch: Doppelklick auf ein Wort (hier klicken zum Ein- oder Ausschalten)" },
     it: { title: "Definizione", close: "Chiudi (Esc)", loading: "Ricerca…", error: "Impossibile contattare il dizionario.",
           notFound: "Non presente nel dizionario locale.", foundIn: "(trovata in {lang})", englishDef: "definizione in inglese",
           web: "Sito pubblico ↗", webTitle: "Opzione secondaria: apre un dizionario pubblico (esce dalla tua rete)",
-          lookIn: "Cerca in {lang}", toggle: "Dizionario: doppio clic su una parola (clic qui per attivarlo o disattivarlo)" },
+          lookIn: "Cerca in {lang}", search: "Cerca una parola", go: "Cerca", keys: "Tastiera: seleziona una parola e premi D, oppure premi D per digitarla. Esc chiude.",
+          toggle: "Dizionario: doppio clic su una parola (clic qui per attivarlo o disattivarlo)" },
     pt: { title: "Definição", close: "Fechar (Esc)", loading: "Procurando…", error: "Não foi possível consultar o dicionário.",
           notFound: "Não está no dicionário local.", foundIn: "(encontrada em {lang})", englishDef: "definição em inglês",
           web: "Site público ↗", webTitle: "Opção secundária: abre um dicionário público (sai da sua rede)",
-          lookIn: "Procurar em {lang}", toggle: "Dicionário: clique duplo numa palavra (clique aqui para ativar ou desativar)" }
+          lookIn: "Procurar em {lang}", search: "Procurar uma palavra", go: "Procurar", keys: "Teclado: selecione uma palavra e prima D, ou prima D para escrevê-la. Esc fecha.",
+          toggle: "Dicionário: clique duplo numa palavra (clique aqui para ativar ou desativar)" }
   };
   var UI = STRINGS[String(navigator.language || "en").slice(0, 2).toLowerCase()] || STRINGS.en;
   function t(key, lang) { return UI[key].replace("{lang}", languageName(lang)); }
@@ -65,28 +73,37 @@
   // ---------- styles ----------
   var css = document.createElement("style");
   css.textContent = [
+    // Colors meet WCAG AA (4.5:1) on both themes; muted text uses a color, not opacity.
     "#cwa-dic{position:fixed;z-index:9999;max-width:min(420px,92vw);max-height:min(55vh,460px);overflow:auto;",
-    "background:#fffdf8;color:#222;border:1px solid #c9c2b2;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);",
-    "font:15px/1.45 Georgia,'Times New Roman',serif;padding:10px 14px 8px;display:none}",
-    "#cwa-dic.dark{background:#26272b;color:#e8e6e3;border-color:#44464c}",
+    "background:#fffdf8;color:#1f1f1f;border:1px solid #8a8272;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);",
+    "font:15px/1.45 Georgia,'Times New Roman',serif;padding:10px 14px 8px;display:none;--muted:#4f4a42}",
+    "#cwa-dic.dark{background:#26272b;color:#ecebe8;border-color:#7d7f86;--muted:#c4c2bd}",
+    "#cwa-dic:focus{outline:2px solid #2b6cb0;outline-offset:2px}",
+    "#cwa-dic :focus-visible{outline:2px solid currentColor;outline-offset:1px}",
     "#cwa-dic .head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}",
     "#cwa-dic .word{font-weight:bold;font-size:18px}",
-    "#cwa-dic .ipa{opacity:.7;font-size:13px}",
-    "#cwa-dic .via{opacity:.75;font-size:12px;font-style:italic}",
-    "#cwa-dic .pos{font-size:12px;text-transform:lowercase;opacity:.8;margin-top:6px;font-variant:small-caps}",
+    "#cwa-dic .ipa,#cwa-dic .via,#cwa-dic .pos,#cwa-dic .tag,#cwa-dic .example,#cwa-dic .empty{color:var(--muted)}",
+    "#cwa-dic .ipa{font-size:13px}",
+    "#cwa-dic .via{font-size:13px;font-style:italic}",
+    "#cwa-dic .pos{font-size:13px;text-transform:lowercase;margin-top:6px;font-variant:small-caps}",
     "#cwa-dic ol{margin:2px 0 4px 20px;padding:0}",
     "#cwa-dic li{margin:2px 0}",
-    "#cwa-dic .tag{font-size:11px;opacity:.7;margin-right:4px}",
-    "#cwa-dic .example{display:block;font-style:italic;opacity:.75;font-size:13px}",
-    "#cwa-dic .foot{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;",
-    "border-top:1px solid rgba(128,128,128,.3);margin-top:6px;padding-top:5px;font:12px system-ui,sans-serif}",
-    "#cwa-dic .foot a,#cwa-dic .foot button{color:inherit;opacity:.8;background:none;border:1px solid rgba(128,128,128,.45);",
-    "border-radius:4px;padding:1px 6px;cursor:pointer;text-decoration:none;font:inherit;margin-right:2px}",
-    "#cwa-dic .foot button.selected{font-weight:bold;opacity:1;border-color:currentColor}",
-    "#cwa-dic .close{margin-left:auto;cursor:pointer;opacity:.6;font:18px system-ui;border:0;background:none;color:inherit}",
-    "#cwa-dic .empty{opacity:.8}",
-    "#cwa-dic-toggle{cursor:pointer;font:bold 13px system-ui,sans-serif;padding:0 6px;opacity:.85}",
-    "#cwa-dic-toggle.off{opacity:.35;text-decoration:line-through}"
+    "#cwa-dic .tag{font-size:12px;margin-right:4px}",
+    "#cwa-dic .example{display:block;font-style:italic;font-size:14px}",
+    "#cwa-dic .foot{display:flex;justify-content:space-between;gap:6px;align-items:center;flex-wrap:wrap;",
+    "border-top:1px solid #8a8272;margin-top:6px;padding-top:6px;font:13px system-ui,sans-serif}",
+    "#cwa-dic .foot a,#cwa-dic .foot button,#cwa-dic .find button{color:inherit;background:none;border:1px solid var(--muted);",
+    "border-radius:4px;padding:3px 8px;min-height:28px;min-width:32px;cursor:pointer;text-decoration:none;font:inherit;",
+    "margin:0 2px 2px 0;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}",
+    "#cwa-dic .foot button.selected{font-weight:bold;border-width:2px}",
+    "#cwa-dic .close{margin-left:auto;cursor:pointer;font:20px system-ui;border:0;background:none;color:inherit;min-width:32px;min-height:32px}",
+    "#cwa-dic .find{display:flex;gap:4px;margin-top:6px;font:13px system-ui,sans-serif}",
+    "#cwa-dic .find input{flex:1;min-width:0;min-height:28px;font:inherit;color:inherit;background:transparent;",
+    "border:1px solid var(--muted);border-radius:4px;padding:2px 6px}",
+    "#cwa-dic .find button{font:inherit}",
+    ".cwa-dic-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}",
+    "#cwa-dic-toggle{cursor:pointer;font:bold 13px system-ui,sans-serif;padding:0 6px}",
+    "#cwa-dic-toggle.off{text-decoration:line-through;opacity:.75}"
   ].join("");
   document.head.appendChild(css);
 
@@ -120,13 +137,31 @@
     popup = el("div");
     popup.id = "cwa-dic";
     popup.setAttribute("role", "dialog");
-    popup.setAttribute("aria-label", UI.title);
+    popup.setAttribute("aria-labelledby", "cwa-dic-word");
+    popup.tabIndex = -1;
     document.body.appendChild(popup);
+    status = el("div", "cwa-dic-sr");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    document.body.appendChild(status);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
     document.addEventListener("mousedown", function (e) { if (popup && !popup.contains(e.target)) close(); }, true);
   }
 
-  function close() { if (popup) popup.style.display = "none"; }
+  function close() {
+    if (!popup || popup.style.display === "none") return;
+    popup.style.display = "none";
+    if (returnFocus) {
+      try { returnFocus.focus(); } catch (e) { /* element gone */ }
+      returnFocus = null;
+    }
+  }
+
+  function announce(text) {
+    if (!status) return;
+    status.textContent = "";
+    setTimeout(function () { status.textContent = text; }, 50); // a change, so it is read even if repeated
+  }
 
   function place(rect) {
     popup.classList.toggle("dark", darkTheme());
@@ -144,7 +179,9 @@
     popup.textContent = "";
     var blocks = (data && data.blocks) || [];
     var head = el("div", "head");
-    head.appendChild(el("span", "word", blocks.length ? blocks[0].word : word));
+    var title = el("span", "word", blocks.length ? blocks[0].word : word);
+    title.id = "cwa-dic-word";
+    head.appendChild(title);
     if (blocks.length && blocks[0].entries[0].i) head.appendChild(el("span", "ipa", blocks[0].entries[0].i));
     var x = el("button", "close", "×");
     x.title = UI.close;
@@ -157,9 +194,14 @@
       popup.appendChild(el("div", "empty", UI.loading));
     } else if (data === "error") {
       popup.appendChild(el("div", "empty", UI.error));
+      announce(UI.error);
+    } else if (data === "search") {
+      // opened from the keyboard with nothing selected: only the search field
     } else if (!blocks.length) {
       popup.appendChild(el("div", "empty", UI.notFound));
+      announce(word + ": " + UI.notFound);
     } else {
+      announce(blocks[0].word + ": " + blocks[0].entries[0].s[0].g);
       if (data.notice === "other_language") popup.appendChild(el("div", "via", t("foundIn", data.lang)));
       blocks.forEach(function (b, i) {
         if (b.via) popup.appendChild(el("div", "via", "«" + b.via + "» → " + b.word));
@@ -203,13 +245,34 @@
     foot.appendChild(web);
     foot.appendChild(el("span", "", "Wiktionary · CC BY-SA"));
     popup.appendChild(foot);
+
+    var find = el("form", "find");
+    find.setAttribute("role", "search");
+    var input = el("input");
+    input.type = "search";
+    input.placeholder = UI.search;
+    input.setAttribute("aria-label", UI.search);
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    find.appendChild(input);
+    find.appendChild(el("button", "", UI.go));
+    find.onsubmit = function (ev) {
+      ev.preventDefault();
+      var typed = trim(input.value);
+      if (typed) query(typed, shown, rect, true);
+    };
+    popup.appendChild(find);
     place(rect);
+    if (returnFocus) (data === "search" ? input : popup).focus();
   }
 
-  function query(word, lang, rect) {
+  // keyboard: true when opened from the keyboard, so focus moves into the popup and back on close
+  function query(word, lang, rect, keyboard) {
     if (!popup) createPopup();
+    if (keyboard && !returnFocus) returnFocus = document.activeElement;
     current = { word: word, lang: lang };
     var key = lang + "|" + word.toLowerCase();
+    if (word === "") return render("", lang, "search", rect);
     if (cache[key]) return render(word, lang, cache[key], rect);
     render(word, lang, "loading", rect);
     fetch(BASE + "api/define?lang=" + encodeURIComponent(lang) + "&word=" + encodeURIComponent(word), { credentials: "same-origin" })
@@ -236,14 +299,31 @@
     return { left: r.left + f.left, top: r.top + f.top, width: r.width, height: r.height, bottom: r.bottom + f.top };
   }
 
-  function onSelection(contents) {
-    if (!enabled) return;
+  function onSelection(contents, keyboard) {
+    if (!enabled) return false;
     var win = contents.window || contents.document.defaultView;
     var sel = win.getSelection();
-    if (!sel || sel.rangeCount === 0) return;
+    if (!sel || sel.rangeCount === 0) return false;
     var word = trim(sel.toString());
-    if (!WORD.test(word)) return; // single words only
-    query(word, lookupLang(), rectOnPage(sel.getRangeAt(0), contents));
+    if (!WORD.test(word)) return false; // single words only
+    query(word, lookupLang(), rectOnPage(sel.getRangeAt(0), contents), keyboard);
+    return true;
+  }
+
+  // "D" (no modifiers, not while typing): define the selected word, or open the search field.
+  function isTyping(target) {
+    var tag = target && target.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (target && target.isContentEditable);
+  }
+
+  function onKey(e, contents) {
+    if (e.key === "Escape") return close();
+    if (!enabled || e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target)) return;
+    if (e.key !== "d" && e.key !== "D") return;
+    e.preventDefault();
+    if (contents && onSelection(contents, true)) return;
+    var vw = window.innerWidth;
+    query("", lookupLang(), { left: vw / 2, top: 60, width: 0, height: 0, bottom: 60 }, true);
   }
 
   // Whole word under the pointer (does not depend on how the browser selects on double-click)
@@ -287,7 +367,7 @@
     });
     doc.addEventListener("touchend", function () { clearTimeout(timer); timer = setTimeout(function () { onSelection(contents); }, 350); });
     doc.addEventListener("mousedown", close);
-    doc.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    doc.addEventListener("keydown", function (e) { onKey(e, contents); });
   }
 
   function addToggle() {
@@ -295,8 +375,9 @@
     if (!controls || document.getElementById("cwa-dic-toggle")) return;
     var b = el("a", enabled ? "" : "off", "Aa?");
     b.id = "cwa-dic-toggle";
-    b.title = UI.toggle;
+    b.title = UI.toggle + " " + UI.keys;
     b.setAttribute("role", "button");
+    b.tabIndex = 0;
     b.setAttribute("aria-pressed", enabled ? "true" : "false");
     b.onclick = function () {
       enabled = !enabled;
@@ -304,6 +385,9 @@
       b.classList.toggle("off", !enabled);
       b.setAttribute("aria-pressed", enabled ? "true" : "false");
       if (!enabled) close();
+    };
+    b.onkeydown = function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.onclick(); }
     };
     controls.insertBefore(b, controls.firstChild);
   }
@@ -323,6 +407,11 @@
     rendition.hooks.content.register(attach);
     (rendition.getContents ? rendition.getContents() : []).forEach(attach);
     rendition.on("relocated", close);
+    document.addEventListener("keydown", function (e) {
+      if (popup && popup.contains(e.target)) return;
+      var contents = rendition.getContents ? rendition.getContents()[0] : null;
+      onKey(e, contents);
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

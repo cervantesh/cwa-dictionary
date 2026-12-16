@@ -26,6 +26,18 @@ English, Spanish, French, German, Italian and Portuguese. Fully self-hosted: no 
 
 A «Public website ↗» link in the popup (RAE for Spanish, Wiktionary for the others) is the only thing that leaves your server, and only when you click it.
 
+## Accessibility
+
+- **Keyboard:**
+  - Select a word in the book and press **D** to define it. To select with the keyboard, turn on caret browsing with **F7**.
+  - Press **D** with nothing selected to type any word.
+  - Focus moves into the popup, **Tab** moves through its controls, and **Esc** closes it and returns focus to the book.
+- **Screen readers:** the popup is a labelled dialog, and each definition is announced when it arrives.
+- **Contrast and touch:** text meets WCAG AA contrast in the light and dark themes, and the controls are large enough to tap.
+- **Tests:** CI checks all of the above in a real browser.
+
+The gesture on real phones and tablets still needs confirming ([#5](https://github.com/cervantesh/cwa-dictionary/issues/5)), so reports are welcome.
+
 ## How it works
 
 ```
