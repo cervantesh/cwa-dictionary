@@ -69,11 +69,29 @@ class OtherLanguages(unittest.TestCase):
     def test_german_capitalized_noun_and_umlaut_plural(self):
         self.assertEqual(words(service.define("Häuser", "de")), ["Haus"])
 
+    def test_german_compound_prefers_the_noun(self):
+        block = service.define("Notenpult", "de")["blocks"][0]
+        self.assertEqual((block["word"], block["via"]), ("Pult", "Notenpult"))
+
+    def test_italian_truncation_and_clitics(self):
+        self.assertEqual(words(service.define("rimaner", "it")), ["rimanere"])
+        self.assertEqual(words(service.define("stuzzicarlo", "it")), ["stuzzicare"])
+        self.assertEqual(words(service.define("ch'anno", "it")), ["anno"])
+
+    def test_portuguese_old_spelling_and_pronoun_form(self):
+        self.assertEqual(words(service.define("difficil", "pt")), ["difícil"])
+        self.assertEqual(words(service.define("pedil", "pt")), ["pedir"])
+
 
 class Fallbacks(unittest.TestCase):
     def test_other_installed_language(self):
         result = service.define("anyone", "es")
         self.assertEqual((result.get("notice"), result["lang"]), ("other_language", "en"))
+
+    def test_other_languages_skip_their_rewrites(self):
+        # "Kuchenpult" would match German "Pult" through compound splitting, but not from a Spanish book
+        self.assertEqual(service.define("kuchenpult", "es")["blocks"], [])
+        self.assertEqual(words(service.define("Kuchenpult", "de")), ["Pult"])
 
     def test_not_found(self):
         self.assertEqual(service.define("xyzzy", "es")["blocks"], [])
@@ -106,8 +124,18 @@ class Morphology(unittest.TestCase):
 
     def test_elision_and_portuguese(self):
         self.assertEqual(morphology.candidates("qu'il", "fr"), ["il"])
+        self.assertEqual(morphology.candidates("aujourd'hui", "fr"), [])  # not an elided article
         self.assertEqual(morphology.candidates("maison", "fr"), [])
         self.assertEqual(morphology.candidates("un'ora", "it"), ["ora"])
+        self.assertEqual(morphology.candidates("quantunque'x", "it"), [])  # too long to be an elided word
+        self.assertEqual(morphology.italian_variants("chiamavan"), ["chiamavano", "chiamavane"])
+        self.assertEqual(morphology.italian_variants("dimostratagli"), ["dimostrata"])
+        self.assertEqual(morphology.portuguese_variants("principaes"), ["principais"])
+        self.assertEqual(morphology.portuguese_variants("esculptor"), ["escultor"])
+        self.assertEqual(morphology.portuguese_variants("affirmativamente"), ["afirmativamente"])
+        self.assertEqual(morphology.portuguese_variants("terra"), [])  # rr is kept
+        self.assertEqual(morphology.german_compound_heads("Notenpult")[-1], "pult")
+        self.assertEqual(morphology.german_compound_heads("Haus"), [])
         self.assertEqual(morphology.candidates("dá-me", "pt"), ["dá"])
         self.assertEqual(morphology.candidates("casa", "pt"), [])
         self.assertEqual(morphology.candidates("Haus", "de"), [])

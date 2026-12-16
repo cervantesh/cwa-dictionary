@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Share of a sample of real book words that the dictionary finds.
+"""Share of a sample of real book words that the dictionary finds in the book's own language.
 
 Usage: python tools/measure_accuracy.py DICTIONARY.sqlite [--min LANG=RATIO ...] [--misses]
 
@@ -14,7 +14,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAMPLES = os.path.join(ROOT, "tests", "accuracy")
-DEFAULT_MINIMUMS = {"es": 0.95, "en": 0.98}
+DEFAULT_MINIMUMS = {"en": 0.98, "es": 0.94, "fr": 0.97, "de": 0.97, "it": 0.93, "pt": 0.93}
 
 
 def main(argv=None) -> int:
@@ -46,12 +46,13 @@ def main(argv=None) -> int:
             result = service.define(word, lang)
             if not result["blocks"]:
                 misses.append(word)
-            elif result.get("notice") == "other_language":
+            elif result.get("notice") == "other_language":  # not counted as found: likely a different word
+                misses.append(word)
                 elsewhere += 1
         per_word = (time.perf_counter() - started) * 1000 / len(words)
         ratio = 1 - len(misses) / len(words)
         minimum = minimums.get(lang, 0.0)
-        print(f"{lang}: {ratio:.1%} found ({len(words) - len(misses)}/{len(words)}), {elsewhere} only in another language, "
+        print(f"{lang}: {ratio:.1%} found ({len(words) - len(misses)}/{len(words)}), {elsewhere} of the misses only in another language, "
               f"{per_word:.1f} ms per word, minimum {minimum:.0%}")
         if args.misses and misses:
             print("   not found:", ", ".join(misses))

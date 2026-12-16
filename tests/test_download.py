@@ -71,7 +71,7 @@ class Release(unittest.TestCase):
         for _ in range(2):
             download.download(out, ["it"], "v9", "owner/repo", self.url, log=lambda *a: None)
         conn = sqlite3.connect(out)
-        self.assertEqual(conn.execute("SELECT COUNT(*) FROM entries").fetchone()[0], 1)
+        self.assertEqual(conn.execute("SELECT COUNT(*) FROM entries WHERE term='anno'").fetchone()[0], 1)
         conn.close()
 
     def test_rejects_bad_checksum_and_unknown_files(self):

@@ -116,8 +116,23 @@ def _with_via(blocks, word):
     return blocks
 
 
-def lookup(word, lang):
-    """Blocks for a word in one language, trying every strategy that language supports."""
+MAX_REWRITE_DEPTH = 2
+
+
+def _nouns_first(blocks):
+    """German compound heads are nouns: prefer the capitalized entry (Waren) over the verb form (waren)."""
+    for block in blocks:
+        block["entries"].sort(key=lambda e: e["w"][:1] != e["w"][:1].upper())
+        block["word"] = block["entries"][0]["w"]
+    return blocks
+
+
+def lookup(word, lang, rewrites=True, depth=0):
+    """Blocks for a word in one language, trying every strategy that language supports.
+
+    rewrites=False skips the language-specific rewrites (used when probing other languages, where
+    they would produce false matches); depth limits rewrites of rewrites (echallo -> echarlo -> echar).
+    """
     native = [native_source(lang)]
     english = english_source(lang)
     blocks = search(lang, word, native)
@@ -136,11 +151,11 @@ def lookup(word, lang):
                 block["via"] = block["via"] or word
                 if all(block["word"] != b["word"] for b in blocks):
                     blocks.append(block)
-    rewrites = (spanish_without_clitics(word) if lang == "es" else []) + candidates(word, lang)
-    for candidate in rewrites if not blocks else []:
-        blocks = lookup(candidate, lang)
-        if blocks:
-            return _with_via(blocks, word)
+    if not blocks and rewrites and depth < MAX_REWRITE_DEPTH:
+        for candidate in (spanish_without_clitics(word) if lang == "es" else []) + candidates(word, lang):
+            blocks = lookup(candidate, lang, depth=depth + 1)
+            if blocks:
+                return _with_via(_nouns_first(blocks) if lang == "de" else blocks, word)
     if not blocks and english:
         blocks = search(lang, word, [english])
     return blocks
@@ -154,7 +169,7 @@ def define(word, lang, try_others=True):
     if not result["blocks"] and try_others:
         for other in installed_languages():
             if other != lang:
-                blocks = lookup(word, other)
+                blocks = lookup(word, other, rewrites=False)
                 if blocks:
                     return {"query": word, "lang": other, "blocks": blocks, "notice": "other_language"}
     return result
