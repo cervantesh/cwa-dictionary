@@ -36,7 +36,9 @@ class Bench(service.Handler):
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright is not installed")
-class Popup(unittest.TestCase):
+class BrowserCase(unittest.TestCase):
+    """Starts the bench server and Chromium; subclasses hold the tests."""
+
     @classmethod
     def setUpClass(cls):
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), Bench)
@@ -85,6 +87,10 @@ class Popup(unittest.TestCase):
         page.wait_for_function("!/Searching|Buscando/.test(document.querySelector('#cwa-dic').textContent)")
         return box
 
+
+
+@unittest.skipIf(sync_playwright is None, "Playwright is not installed")
+class Popup(BrowserCase):
     def test_double_click_shows_definition(self):
         page = self.open()
         self.double_click(page, "corrieron")

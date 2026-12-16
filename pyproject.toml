@@ -1,6 +1,6 @@
 [project]
 name = "cwa-dictionary"
-version = "0.2.0"
+version = "0.3.0"
 description = "Self-hosted Wiktionary dictionary popup for the Calibre-Web-Automated EPUB reader"
 requires-python = ">=3.10"
 license = "GPL-3.0-or-later"

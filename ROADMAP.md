@@ -6,7 +6,6 @@ Nothing here is promised; priorities change with what users report.
 ## Next
 
 - Confirm the long-press gesture on real phones and tablets (Android Chrome, iOS Safari) and fix what breaks. ([#5](https://github.com/cervantesh/cwa-dictionary/issues/5))
-- Look up a word from the keyboard, for readers who do not use a mouse. ([#6](https://github.com/cervantesh/cwa-dictionary/issues/6))
 - Bring the accuracy of French, German, Italian and Portuguese up to the level of Spanish and English (see the release accuracy report).
 
 - Translate the popup into more languages ([#9](https://github.com/cervantesh/cwa-dictionary/issues/9)).

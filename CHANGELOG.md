@@ -3,6 +3,23 @@
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [semantic versioning](https://semver.org).
 
+## [0.3.0] - 2026-12-15
+
+### Added
+- Keyboard use. With the reader focused:
+  - Select a word (for example with caret browsing, F7) and press **D** to define it.
+  - Press **D** with nothing selected to open a field where you can type any word.
+  - Focus moves into the popup, and **Esc** returns it to the book.
+  - The «Aa?» toggle works with Enter and Space.
+- Screen readers: the definition is announced through a polite live region, and the dialog is labelled by its word.
+- A search field in every popup, to look up another spelling or any word.
+- Accessibility tests in the browser: keyboard flow, focus return, announcements, WCAG AA contrast in the light and dark themes, and touch target size.
+
+### Changed
+- Muted text uses colors that meet WCAG AA contrast instead of transparency.
+- Buttons and links in the popup are at least 28 px tall, and the close button is 32 px, for touch.
+- A lookup made with the mouse or by touch no longer moves the focus, so the arrow keys keep turning pages.
+
 ## [0.2.0] - 2026-12-15
 
 ### Added
