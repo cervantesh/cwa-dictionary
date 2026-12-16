@@ -1,0 +1,12 @@
+changelog:
+  exclude:
+    authors: [dependabot]
+  categories:
+    - title: New languages and features
+      labels: [enhancement, language]
+    - title: Fixes
+      labels: [bug]
+    - title: Documentation
+      labels: [documentation]
+    - title: Other changes
+      labels: ["*"]

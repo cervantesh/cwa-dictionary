@@ -1,0 +1,4 @@
+# Development and CI tools (the service itself needs only the Python standard library)
+coverage==7.18.0
+playwright==1.65.2
+ruff==0.17.6

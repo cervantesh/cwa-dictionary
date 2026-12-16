@@ -1,0 +1,126 @@
+name: Release
+# Push a tag such as v0.2.0 (matching cwa_dictionary.__version__) to publish:
+#   * prebuilt dictionaries, one per language, with SHA256SUMS and an accuracy report
+#   * the container image ghcr.io/cervantesh/cwa-dictionary:<version> and :latest (amd64, arm64, arm/v7)
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tag matches the package version
+        run: |
+          version=$(python3 -c "import cwa_dictionary; print(cwa_dictionary.__version__)")
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != v$version"; exit 1; }
+
+  dictionary:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, es, fr, de, it, pt]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m cwa_dictionary.build cwa-dictionary-${{ matrix.lang }}.sqlite ${{ matrix.lang }}
+      - run: gzip -6 cwa-dictionary-${{ matrix.lang }}.sqlite
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dictionary-${{ matrix.lang }}
+          path: cwa-dictionary-${{ matrix.lang }}.sqlite.gz
+          compression-level: 0
+          retention-days: 7
+
+  accuracy:
+    needs: dictionary
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: dictionary-*
+          merge-multiple: true
+          path: dist
+      - name: Merge all languages and measure accuracy on real book words
+        run: |
+          for f in dist/*.gz; do gunzip -k "$f"; done
+          python -c "import glob; from cwa_dictionary.build import merge; merge('all.sqlite', sorted(glob.glob('dist/*.sqlite')))"
+          python tools/measure_accuracy.py all.sqlite | tee accuracy.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: accuracy
+          path: accuracy.txt
+
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  publish:
+    needs: [dictionary, accuracy, image]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist
+          sha256sum cwa-dictionary-*.sqlite.gz > SHA256SUMS
+          {
+            echo "Container image: \`ghcr.io/${GITHUB_REPOSITORY}:${GITHUB_REF_NAME#v}\`"
+            echo
+            echo "Prebuilt dictionaries from Wiktionary via kaikki.org, built $(date -u +%Y-%m-%d)."
+            echo "Wiktionary content is licensed CC BY-SA 4.0 and GFDL."
+            echo
+            echo '### Accuracy on 500 random words per language from public-domain books'
+            echo '```'
+            cat accuracy.txt
+            echo '```'
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
+            --notes-file notes.md --generate-notes cwa-dictionary-*.sqlite.gz SHA256SUMS accuracy.txt

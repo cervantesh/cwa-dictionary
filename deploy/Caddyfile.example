@@ -1,8 +1,8 @@
-# Inside the site block that already proxies CWA. Must come BEFORE the CWA reverse_proxy.
-# handle_path strips the /diccionario prefix before proxying.
+# Inside the site block that already proxies CWA. handle_path strips the /dictionary prefix.
+# The script still has to be loaded by the reader: template override or userscript (see README).
 cwa.example.com {
-	handle_path /diccionario/* {
-		reverse_proxy cwa_diccionario:8080
+	handle_path /dictionary/* {
+		reverse_proxy cwa_dictionary:8080
 	}
 	handle {
 		reverse_proxy calibre-web-automated:8083
