@@ -7,7 +7,13 @@ and the project uses [semantic versioning](https://semver.org).
 
 ### Added
 - French, German, Italian and Portuguese, next to Spanish and English. Each language uses its own Wiktionary, plus English Wiktionary to reach the dictionary form of inflected words.
-- Language-specific rules: French and Italian elision (*l'homme*, *dell'anno*), Portuguese hyphenated pronouns (*disse-lhe*, *fazê-lo*), English possessives (*cousin's*), and old Spanish spellings (*echallo*, *veníades*).
+- Language-specific rules:
+  - French and Italian elision (*l'homme*, *dell'anno*).
+  - Italian truncated words and attached pronouns (*rimaner*, *stuzzicarlo*).
+  - Portuguese hyphenated pronouns and pre-1943 spellings (*disse-lhe*, *difficil*).
+  - German compounds (*Notenpult*).
+  - English possessives (*cousin's*).
+  - Old Spanish spellings (*echallo*, *veníades*).
 - The popup interface is translated into the six languages and follows the browser's language. The language buttons list the languages installed in the database.
 - Container image `ghcr.io/cervantesh/cwa-dictionary` for amd64, arm64 and arm/v7.
 - Prebuilt per-language dictionaries on every release, verified with SHA256SUMS, and `python -m cwa_dictionary.download` to fetch and merge them.

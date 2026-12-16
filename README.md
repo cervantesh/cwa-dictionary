@@ -16,12 +16,13 @@ English, Spanish, French, German, Italian and Portuguese. Fully self-hosted: no 
 - **Finds the dictionary form.**
   - Conjugations and plurals: *corrieron → correr*, *ran → run*, *Häuser → Haus*, *allions → aller*.
   - Elision and attached pronouns: *l'homme*, *dell'anno*, *disse-lhe*, *dijéronle*.
-  - Possessives and old spellings: *cousin's*, *echallo*, *veníades*.
+  - Possessives and old spellings: *cousin's*, *echallo*, *veníades*, *difficil*, *rimaner*.
+  - German compounds: *Notenpult → Pult*.
   - Missing accents: *cancion → canción*.
 - **Follows the book.** The lookup language comes from the book's metadata, and ISO codes like `fre` and `deu` work. Buttons in the popup switch language, and the choice is remembered per book. If a word is not found, the other installed languages are tried, and the popup says so.
 - **Translated interface.** The popup text follows the browser's language. It also follows the reader's dark theme, and the «Aa?» button in the toolbar turns it on and off.
 - **Small and safe.** The service is standard-library Python and uses about 15 MB of RAM. It is read-only, runs unprivileged and needs no published port.
-- **Measured.** Every release reports the share of 500 random words from public-domain books that the dictionary finds, per language. For the first release, measured locally, Spanish found 96.4% (*Don Quijote*) and English 100% (*Pride and Prejudice*).
+- **Measured.** Every release reports the share of 500 random words from public-domain books that the dictionary finds in the book's own language. Measured for v0.2.0: English 100% (*Pride and Prejudice*), French 99.6% (*Les Misérables*), German 99.6% (*Die Verwandlung*), Spanish 96.2% (*Don Quijote*), Italian 95.0% (*I promessi sposi*), Portuguese 95.0% (*Dom Casmurro*).
 
 A «Public website ↗» link in the popup (RAE for Spanish, Wiktionary for the others) is the only thing that leaves your server, and only when you click it.
 
