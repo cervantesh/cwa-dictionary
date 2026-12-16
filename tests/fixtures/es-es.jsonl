@@ -6,3 +6,11 @@
 {"word": "hidalgo", "lang_code": "es", "pos": "noun", "pos_title": "Sustantivo masculino", "senses": [{"glosses": ["Persona de la nobleza baja."]}]}
 {"word": "Hidalgo", "lang_code": "es", "pos": "name", "pos_title": "Apellido", "senses": [{"glosses": ["Apellido."]}]}
 {"word": "dijeron", "lang_code": "es", "pos": "verb", "pos_title": "Forma flexiva", "senses": [{"glosses": ["Tercera persona del plural del pretérito de decir."], "form_of": [{"word": "decir"}]}]}
+{"word": "vuestro", "lang_code": "es", "pos": "pron", "pos_title": "Pronombre posesivo", "senses": [{"glosses": ["Que pertenece a vosotros."]}], "forms": [{"form": "vuestra", "tags": ["feminine"]}]}
+{"word": "vuestra", "lang_code": "es", "pos": "pron", "pos_title": "Forma flexiva", "senses": [{"glosses": ["Forma del femenino de vuestro."], "form_of": [{"word": "vuestro"}]}], "forms": [{"form": "vuestras", "tags": ["plural"]}]}
+{"word": "hablar", "lang_code": "es", "pos": "verb", "pos_title": "Verbo", "senses": [{"glosses": ["Emitir palabras."]}]}
+{"word": "rareza", "lang_code": "es", "pos": "noun", "senses": [{"glosses": []}, {"glosses": ["Cualidad de raro.", "Cosa rara."], "tags": ["form-of", "figurative"], "raw_tags": ["poco usado"], "topics": ["literatura"], "examples": [{"text": "Una rareza."}, {"text": "Otra."}]}], "forms": [{"form": "rarezas", "tags": ["table-tags"]}, {"form": "una forma muy larga que no es una palabra sino toda una frase", "tags": []}, {"form": "rarezas", "tags": ["plural"]}]}
+{"word": "vacía", "lang_code": "es", "pos": "adj", "senses": [{"glosses": []}]}
+{"word": "dog", "lang_code": "en", "pos": "noun", "senses": [{"glosses": ["Animal."]}]}
+{"word": "echar", "lang_code": "es", "pos": "verb", "pos_title": "Verbo", "senses": [{"glosses": ["Hacer que algo vaya a parar a alguna parte."]}]}
+esto no es json

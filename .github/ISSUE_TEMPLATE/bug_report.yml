@@ -6,7 +6,7 @@ body:
     id: what
     attributes:
       label: What happened? / ¿Qué pasó?
-      description: Include the word you looked up and the book language if relevant.
+      description: Include the word you looked up and the book's language.
     validations:
       required: true
   - type: textarea
@@ -17,7 +17,7 @@ body:
     id: versions
     attributes:
       label: Versions / Versiones
-      placeholder: "CWA v4.0.8, browser, device, reverse proxy (Caddy/nginx/...)"
+      placeholder: "cwa-dictionary 0.2.0, CWA v4.0.8, browser and device, reverse proxy (Caddy/nginx/...), how the script is loaded"
     validations:
       required: true
   - type: textarea

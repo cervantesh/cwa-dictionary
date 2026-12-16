@@ -1,0 +1,32 @@
+[project]
+name = "cwa-dictionary"
+version = "0.2.0"
+description = "Self-hosted Wiktionary dictionary popup for the Calibre-Web-Automated EPUB reader"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+extend-exclude = ["cwa-reference", "local"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP"]
+
+[tool.coverage.run]
+source = ["cwa_dictionary"]
+omit = ["tests/*"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+
+[project.urls]
+Homepage = "https://github.com/cervantesh/cwa-dictionary"
+Changelog = "https://github.com/cervantesh/cwa-dictionary/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+packages = ["cwa_dictionary"]
+
+[tool.setuptools.package-data]
+cwa_dictionary = ["static/*.js"]

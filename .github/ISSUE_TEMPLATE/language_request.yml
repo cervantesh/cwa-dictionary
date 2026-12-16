@@ -1,0 +1,24 @@
+name: New language
+description: Ask for (or offer to add) a dictionary language
+labels: [language, enhancement]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: "Dutch (nl)"
+    validations:
+      required: true
+  - type: input
+    id: kaikki
+    attributes:
+      label: kaikki.org dump(s), if you found them
+      placeholder: "https://kaikki.org/dictionary/Dutch/... and/or https://kaikki.org/nlwiktionary/..."
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can test lookups with real books in this language
+        - label: I can translate the popup text
+        - label: I can write the code (see CONTRIBUTING, "Adding a language")

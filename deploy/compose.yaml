@@ -1,34 +1,42 @@
-# cwa-dictionary service. No published ports: your reverse proxy reaches it over the CWA Docker network
-# and serves it on the SAME origin as CWA under /diccionario/ (see deploy/Caddyfile.example).
+# cwa-dictionary next to Calibre-Web-Automated.
 #
-# Layout next to this file:
-#   app/diccionario.py, app/cwa-diccionario.js   (copied from servicio/)
-#   datos/diccionario.sqlite                      (built with construir.py)
+#   1. docker compose run --rm download        # once: fetch the prebuilt dictionaries into ./data
+#   2. docker compose up -d dictionary
+#   3. Route /dictionary/ to this container in your reverse proxy (deploy/Caddyfile.example or nginx.example.conf)
+#      and load the script in the reader (README, "Add the script to the reader").
+#
+# The service has no published port: the proxy reaches it over the CWA network.
 name: cwa-dictionary
+
+x-image: &image ghcr.io/cervantesh/cwa-dictionary:latest   # pin a version tag (e.g. :0.2.0) for reproducible deploys
+
 services:
-  diccionario:
-    image: python:3.12-alpine
-    container_name: cwa_diccionario
-    command: ["python", "-I", "/app/diccionario.py"]
-    user: "1000:1000"            # any unprivileged uid that can read app/ and datos/
+  dictionary:
+    image: *image
+    container_name: cwa_dictionary
+    user: "65534:65534"
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 256m
-    environment:
-      DICCIONARIO_DB: /datos/diccionario.sqlite
-      DICCIONARIO_PUERTO: "8080"
     volumes:
-      - ./app:/app:ro
-      - ./datos:/datos:ro
+      - ./data:/data:ro
     networks: [cwa]
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/salud',timeout=3)"]
-      interval: 60s
-      timeout: 5s
-      retries: 3
     logging: {driver: json-file, options: {max-size: "5m", max-file: "3"}}
+
+  # One-shot: download and verify prebuilt dictionaries. Choose your languages: en es fr de it pt.
+  # To build from Wiktionary dumps instead: command: ["cwa_dictionary.build", "/data/dictionary.sqlite", "es", "en"]
+  download:
+    image: *image
+    profiles: [setup]
+    user: "${UID:-1000}:${GID:-1000}"
+    command: ["cwa_dictionary.download", "/data/dictionary.sqlite", "en", "es"]
+    volumes:
+      - ./data:/data
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
 networks:
   cwa:
     name: calibre-web-automated_default   # the network your CWA container is on (docker network ls)
