@@ -99,6 +99,18 @@ class Popup(BrowserCase):
         self.assertIn("Ir deprisa", box.inner_text())
         self.assertEqual(box.get_attribute("role"), "dialog")
 
+    def test_part_of_speech_tags_are_explained_in_the_interface_language(self):
+        page = self.open(locale="es-ES")
+        self.double_click(page, "hidalgo")
+        text = self.popup(page).inner_text()
+        self.assertIn("[también sustantivo]", text)
+        self.assertNotIn("[noun]", text)
+        self.assertNotIn("adjective]", text)  # repeats the entry's own part of speech, so it is dropped
+        self.assertNotIn("también adjetivo", text)
+        page = self.open()
+        self.double_click(page, "hidalgo")
+        self.assertIn("[also a noun]", self.popup(page).inner_text())
+
     def test_enclitic(self):
         page = self.open()
         self.double_click(page, "dijéronle")

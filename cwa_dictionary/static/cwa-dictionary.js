@@ -29,31 +29,37 @@
           notFound: "Not in the local dictionary.", foundIn: "(found in {lang})", englishDef: "definition in English",
           web: "Public website ↗", webTitle: "Secondary option: opens a public dictionary website (leaves your network)",
           lookIn: "Look up in {lang}", search: "Look up a word", go: "Look up", keys: "Keyboard: select a word and press D, or press D to type one. Esc closes.",
+          also: { noun: "also a noun", adjective: "also an adjective", verb: "also a verb", adverb: "also an adverb", pronoun: "also a pronoun" },
           toggle: "Dictionary: double-click a word (click here to turn it on or off)" },
     es: { title: "Definición", close: "Cerrar (Esc)", loading: "Buscando…", error: "No se pudo consultar el diccionario.",
           notFound: "No está en el diccionario local.", foundIn: "(encontrada en {lang})", englishDef: "definición en inglés",
           web: "Web pública ↗", webTitle: "Opción secundaria: abre una web pública de diccionario (sale de tu red)",
           lookIn: "Buscar en {lang}", search: "Buscar una palabra", go: "Buscar", keys: "Teclado: selecciona una palabra y pulsa D, o pulsa D para escribirla. Esc cierra.",
+          also: { noun: "también sustantivo", adjective: "también adjetivo", verb: "también verbo", adverb: "también adverbio", pronoun: "también pronombre" },
           toggle: "Diccionario: doble clic en una palabra (clic aquí para activarlo o desactivarlo)" },
     fr: { title: "Définition", close: "Fermer (Échap)", loading: "Recherche…", error: "Impossible de joindre le dictionnaire.",
           notFound: "Absent du dictionnaire local.", foundIn: "(trouvé en {lang})", englishDef: "définition en anglais",
           web: "Site public ↗", webTitle: "Option secondaire : ouvre un dictionnaire public (quitte votre réseau)",
           lookIn: "Chercher en {lang}", search: "Chercher un mot", go: "Chercher", keys: "Clavier : sélectionnez un mot et appuyez sur D, ou appuyez sur D pour le taper. Échap ferme.",
+          also: { noun: "aussi nom", adjective: "aussi adjectif", verb: "aussi verbe", adverb: "aussi adverbe", pronoun: "aussi pronom" },
           toggle: "Dictionnaire : double-cliquez sur un mot (cliquez ici pour l'activer ou le désactiver)" },
     de: { title: "Definition", close: "Schließen (Esc)", loading: "Suche…", error: "Wörterbuch nicht erreichbar.",
           notFound: "Nicht im lokalen Wörterbuch.", foundIn: "(gefunden auf {lang})", englishDef: "Definition auf Englisch",
           web: "Öffentliche Website ↗", webTitle: "Zweite Wahl: öffnet ein öffentliches Wörterbuch (verlässt Ihr Netzwerk)",
           lookIn: "Auf {lang} nachschlagen", search: "Wort nachschlagen", go: "Suchen", keys: "Tastatur: Wort markieren und D drücken, oder D drücken und es eintippen. Esc schließt.",
+          also: { noun: "auch Substantiv", adjective: "auch Adjektiv", verb: "auch Verb", adverb: "auch Adverb", pronoun: "auch Pronomen" },
           toggle: "Wörterbuch: Doppelklick auf ein Wort (hier klicken zum Ein- oder Ausschalten)" },
     it: { title: "Definizione", close: "Chiudi (Esc)", loading: "Ricerca…", error: "Impossibile contattare il dizionario.",
           notFound: "Non presente nel dizionario locale.", foundIn: "(trovata in {lang})", englishDef: "definizione in inglese",
           web: "Sito pubblico ↗", webTitle: "Opzione secondaria: apre un dizionario pubblico (esce dalla tua rete)",
           lookIn: "Cerca in {lang}", search: "Cerca una parola", go: "Cerca", keys: "Tastiera: seleziona una parola e premi D, oppure premi D per digitarla. Esc chiude.",
+          also: { noun: "anche sostantivo", adjective: "anche aggettivo", verb: "anche verbo", adverb: "anche avverbio", pronoun: "anche pronome" },
           toggle: "Dizionario: doppio clic su una parola (clic qui per attivarlo o disattivarlo)" },
     pt: { title: "Definição", close: "Fechar (Esc)", loading: "Procurando…", error: "Não foi possível consultar o dicionário.",
           notFound: "Não está no dicionário local.", foundIn: "(encontrada em {lang})", englishDef: "definição em inglês",
           web: "Site público ↗", webTitle: "Opção secundária: abre um dicionário público (sai da sua rede)",
           lookIn: "Procurar em {lang}", search: "Procurar uma palavra", go: "Procurar", keys: "Teclado: selecione uma palavra e prima D, ou prima D para escrevê-la. Esc fecha.",
+          also: { noun: "também substantivo", adjective: "também adjetivo", verb: "também verbo", adverb: "também advérbio", pronoun: "também pronome" },
           toggle: "Dicionário: clique duplo numa palavra (clique aqui para ativar ou desativar)" }
   };
   var UI = STRINGS[String(navigator.language || "en").slice(0, 2).toLowerCase()] || STRINGS.en;
@@ -148,6 +154,20 @@
     document.addEventListener("mousedown", function (e) { if (popup && !popup.contains(e.target)) close(); }, true);
   }
 
+  // Wiktextract stores usage notes such as "also used as a noun" as a bare English part-of-speech tag.
+  // Show it in the interface language, and drop it when it only repeats the entry's own part of speech.
+  function tagLabel(tag, pos) {
+    if (!Object.prototype.hasOwnProperty.call(UI.also, tag)) return tag;
+    var title = String(pos || "").toLowerCase();
+    // The entry's part of speech is a title in the dictionary's language ("Adjetivo", "Sustantivo masculino"):
+    // compare it with the name of the tag in every interface language.
+    for (var code in STRINGS) {
+      var words = STRINGS[code].also[tag].toLowerCase().split(" ");
+      if (title.indexOf(words[words.length - 1]) === 0) return "";
+    }
+    return UI.also[tag];
+  }
+
   function close() {
     if (!popup || popup.style.display === "none") return;
     popup.style.display = "none";
@@ -212,7 +232,10 @@
           var ol = el("ol");
           e.s.forEach(function (s) {
             var li = el("li");
-            (s.t || []).forEach(function (tag) { li.appendChild(el("span", "tag", "[" + tag + "]")); });
+            (s.t || []).forEach(function (tag) {
+              var label = tagLabel(tag, e.p);
+              if (label) li.appendChild(el("span", "tag", "[" + label + "]"));
+            });
             li.appendChild(document.createTextNode(s.g));
             (s.e || []).forEach(function (ex) { li.appendChild(el("span", "example", ex)); });
             ol.appendChild(li);
