@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         cwa-dictionary loader
 // @namespace    https://github.com/cervantesh/cwa-dictionary
-// @version      0.3.0
+// @version      0.3.1
 // @description  Loads the cwa-dictionary popup in the Calibre-Web-Automated EPUB reader, without editing CWA.
 // @license      GPL-3.0-or-later
 // @match        https://cwa.example.com/read/*

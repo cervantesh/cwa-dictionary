@@ -14,3 +14,4 @@
 {"word": "dog", "lang_code": "en", "pos": "noun", "senses": [{"glosses": ["Animal."]}]}
 {"word": "echar", "lang_code": "es", "pos": "verb", "pos_title": "Verbo", "senses": [{"glosses": ["Hacer que algo vaya a parar a alguna parte."]}]}
 esto no es json
+{"word": "hidalgo", "lang_code": "es", "pos": "adj", "pos_title": "Adjetivo", "senses": [{"glosses": ["Propio de la nobleza."], "tags": ["noun"]}, {"glosses": ["Generoso y noble de ánimo."], "tags": ["adjective"]}]}

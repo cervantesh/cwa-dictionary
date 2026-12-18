@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [semantic versioning](https://semver.org).
 
+## [0.3.1] - 2026-12-17
+
+### Fixed
+- Wiktionary usage notes such as "also used as a noun" arrived as a bare English tag. On a Spanish adjective this showed as "[noun]". The popup now shows them in the interface language ("[también sustantivo]", "[also a noun]"), and drops them when they only repeat the entry's own part of speech.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added
